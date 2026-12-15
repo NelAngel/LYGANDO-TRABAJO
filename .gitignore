@@ -3,3 +3,7 @@ __pycache__/
 .~lock.*#
 herramientas/_ocr_tmp/
 herramientas/ocr_lote.json
+
+# Carteles de ofertas: viven en Google Drive (fuente para OCR), no se versionan.
+# Se bajan con herramientas/bajar_drive.py a esta carpeta local.
+images/

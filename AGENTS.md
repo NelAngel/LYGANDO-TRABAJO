@@ -515,11 +515,48 @@ botones existen y el scraper no los reconoció).
 Todo lo que se usó para registrar/verificar el lote del 21/10 quedó guardado en el
 repo (antes vivía en `/tmp`, que se borra al reiniciar):
 
+- `herramientas/bajar_drive.py` — **baja los carteles de una carpeta PUBLICA de
+  Google Drive a `images/`** (2026-12-14). Compartir la carpeta como "Cualquiera con
+  el enlace (Lector)". Usa `embeddedfolderview` + `uc?export=download` (sin gdown/API).
+  Solo baja imágenes que falten (salta las que ya están en `images/`); omite PDF y las
+  entradas que no son imagen. Banderas: `--secar` (solo lista), `--forzar` (re-baja),
+  `--todo` (incluye no-imagen), `--jobs=N` (descarga en paralelo, def. 6).
+  Uso: `python3 herramientas/bajar_drive.py "<link de carpeta>"`.
+  El flujo completo desde Drive: bajar_drive.py -> ocr_lote.py -> registrar ofertas
+  en `ofertas.xlsx`.
+- `herramientas/actualizar_drive.py` — **orquestador SEMI-AUTOMÁTICO** (2026-12-14):
+  baja de la carpeta de Drive solo lo nuevo, hace OCR solo de las imágenes nuevas y
+  deja `herramientas/revision_pendiente.json` + `.txt` con, por cartel, el texto leído,
+  los números, si el número YA existe en el Excel (duplicado) y si parece oferta.
+  **NO escribe en `ofertas.xlsx` ni publica solo** (respeta REGLA DE ORO / ANTI-DUPLICADOS):
+  el usuario revisa y luego se registra + `git commit`/`push`. Uso:
+  `python3 herramientas/actualizar_drive.py` (o `--prefijo IMG-202610`, `--no-descargar`,
+  `--no-ocr`, `--todo`, `--revisar`, `--jobs=N`). Para que corra "solo", un cron:
+  `0 */6 * * * cd /var/www/html/Pagina_trabajo && python3 herramientas/actualizar_drive.py --jobs=4 >> /tmp/actualizar_drive.log 2>&1`.
+  OJO: la carpeta de Drive debe seguir siendo pública (si da 401, revisar el permiso).
+- `.github/workflows/revisar_drive.yml` — **BOT DE GITHUB (semi-automático, 2026-12-14)**:
+  cada 6 h (y manual desde Actions) corre en los servidores de GitHub: instala tesseract,
+  ejecuta `actualizar_drive.py --jobs 4 --limite 30`, muestra la bandeja en el resumen del
+  run y hace commit/push SOLO de `herramientas/revision_pendiente.*` +
+  `herramientas/drive_procesadas.json`. **NO toca `ofertas.xlsx` ni publica** (seguro:
+  una persona confirma y publica). Para no re-bajar todo cada vez usa el estado versionado
+  `herramientas/drive_procesadas.json` (nombres ya vistos; sembrado con las 2038 imágenes
+  locales). La PRIMERA vez hay que subir el workflow al repo (un push inicial); después el
+  bot se mantiene solo, sin que nadie haga push. Requiere la carpeta de Drive pública.
+- `herramientas/auto_publicar.py` — EXPERIMENTAL, **NO usado por el workflow**: intenta
+  extraer y publicar solo con reglas. Se probó y el OCR no da títulos fiables (p.ej.
+  "EXPERIENCIA REAL" en vez de "ESTUDIANTES DE GESTIÓN ADMINISTRATIVA"), por eso quedó
+  apagado a favor del semi-automático. Si algún día se quiere 100% solo, conviene una IA
+  (API key) en el workflow.
 - `herramientas/ocr_lote.py` — **OCR en lote** de las imágenes nuevas de `images/`:
   amplía la imagen (los carteles de la agencia son chiquitos), la parte en 2
   recuadros, aplica umbral (135) para tapar el fondo de colores y corre
   tesseract en psm 6 y 11. Salida: `herramientas/ocr_lote.json` (ignorado por git).
   Uso: `python3 herramientas/ocr_lote.py IMG-20261021` (o el nombre de una sola).
+  `--jobs=N` procesa en paralelo (2026-12-14); guarda cada 5 imágenes y **reanuda**
+  saltando las que ya están en `ocr_lote.json` (`--rehacer` las vuelve a hacer).
+  OJO: con varios tesseract en paralelo conviene `OMP_THREAD_LIMIT=1` para que cada
+  uno use 1 hilo (si no, se saturan los núcleos y va lentísimo).
 - `herramientas/verificar.js` — comprueba la hoja `Ofertas` con la MISMA lógica de la
   página: vigencia (10/14 días), regiones, dedupe (`claveOferta`) y campos
   obligatorios (REGLA DE ORO). Imprime: publicables, duplicados ocultos, sin región,
@@ -530,7 +567,34 @@ repo (antes vivía en `/tmp`, que se borra al reiniciar):
   usa el respaldo `datos.js`): comprueba que la página funciona con doble clic.
 - `generar_datos_js.py` (raíz) — regenera `datos.js` (respaldo para `file://`).
 
-## Estado actual (snapshot 2026-10-21 — 101 imágenes nuevas + scraping de las 3 fuentes)
+## Estado actual (snapshot 2026-12-14 — carteles desde Drive + OCR de 2026-10)
+- `herramientas/bajar_drive.py` bajó **1813 imágenes nuevas** de la carpeta pública de Drive
+  (`1WkXyMareszXXN1LbLtQMl56Pjo-c8CP2`) a `images/`; quedan **2038 imágenes / 969 MB**.
+  0 errores, 0 vacíos. **`images/` YA NO SE VERSIONA** (está en `.gitignore`; Drive es el
+  archivo y la página no muestra los carteles): se desrastreó con `git rm -r --cached images`
+  y los archivos siguen en disco para el OCR. Solo se versionan código, Excel/JSON,
+  `datos.js` y `fotos/` (ilustrativas, 15 MB).
+- `herramientas/ocr_lote.py IMG-202610 --jobs=6` (con `OMP_THREAD_LIMIT=1`) hizo OCR de
+  las **239** imágenes de 2026-10 (`herramientas/ocr_lote.json`, ignorado por git).
+- Oct 21/10 ya estaba registrado (52 ofertas, ids 104-155). De Oct 1-20 (98 fotos) se
+  registraron **20 ofertas NUEVAS (ids 156-175, fecha=2026-12-14, visible=si)**:
+  limpieza hotel 997509788 · concesionaria cocineros 951263739 · apoyo doméstico Lima
+  987578149 · conductor/ayudante reparto 984109821 · conductores minibús 989414263 ·
+  semitrailer 958203804 · cabina internet 927296345 · tienda/cafetería 940230917 ·
+  2 mozas 979343279 · ayudante cocina/moza 966448073 · mozos/vajillero 941407922 ·
+  carpintero 993500246 · pareja cochera 969321325 · consultorio ecografías 935480063 ·
+  maestro horno de pan 913412606 · operadores grúa 978309585 · personal Antapaccay
+  926097397 · limpieza hotel Tintaya 900241643 · minimarket 923654058 · técnicos
+  mecánicos 986371020 (Relengcorp).
+- **Duplicados exactos ignorados:** 968590996 (id76), 929041208 (id45), 925930823/980546861 (id27).
+- **Pendientes de decisión del usuario** (número ya usado con otro puesto): metalurgia
+  Antapaccay 958701609 (=id146), recepcionista lavandería 910779442 (=id25), promotoras
+  946995424 (=id141), practicantes taller 958223633 (KANGYX), EFSRT 982532793 y el
+  multi-puesto sin número WA0038.
+- Página tras registrar: **55 tarjetas** (20 fotos nuevas + 35 ONPE) + 214 cursos;
+  verificado con `verificar.js`, `simular_pagina.js` y `simular_file.js`.
+
+## Estado anterior (snapshot 2026-10-21 — 101 imágenes nuevas + scraping de las 3 fuentes)
 **101 imágenes nuevas del 21/10 en `images/` (`IMG-20261021-WA00xx.jpg`). Resultado:
 52 ofertas NUEVAS registradas (ids 104-155; la ÚLTIMA, id 155, es WA0066), todas
 con `fecha`=2026-10-21, `visible=si`, `fuente=Foto`, `destacado=no`.**
@@ -858,7 +922,8 @@ Huawei 14, ABC del BCP 1 (todos visibles, ninguno sin segmento). En la página:
 `generar_datos_js.py`, la carpeta **`herramientas/`** (ocr_lote.py, verificar.js,
 simular_pagina.js, simular_file.js),
 `scraper_capacita.py`, `purgar.py`, `verificar_duplicados.py`, la carpeta **`images/`**
-con los JPEG de los anuncios (ya procesadas por OCR) y la carpeta **`fotos/`** con las 84
+con los JPEG de los anuncios (LOCAL, **no versionada**: en `.gitignore`; se bajan de Drive
+con `herramientas/bajar_drive.py`) y la carpeta **`fotos/`** con las 84
 imágenes ilustrativas (60 de rubro de trabajos + 20 de institución de cursos + 4 de votación
 para las convocatorias ONPE; 4 por rubro/segmento, ver FOTOS ILUSTRATIVAS).
 

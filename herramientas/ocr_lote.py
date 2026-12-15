@@ -58,8 +58,20 @@ def ocr(png, psm):
         return "[timeout]"
 
 
+def guardar(datos):
+    """Guarda el JSON de forma atomica (no se corrompe si lo cortan)."""
+    tmp = SALIDA + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(datos, fh, ensure_ascii=False, indent=1)
+    os.replace(tmp, SALIDA)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    jobs = 1
+    for a in sys.argv[1:]:
+        if a.startswith("--jobs="):
+            jobs = max(1, int(a.split("=", 1)[1]))
     if not args:
         print(__doc__)
         return
@@ -68,22 +80,55 @@ def main():
     else:
         archivos = sorted(f for f in os.listdir(IMGS)
                           if f.startswith(args[0]) and f.lower().endswith((".jpg", ".jpeg", ".png")))
-    print("imagenes:", len(archivos))
+
     datos = {}
-    for f in archivos:
+    if os.path.exists(SALIDA) and "--rehacer" not in sys.argv[1:]:
+        try:
+            with open(SALIDA, encoding="utf-8") as fh:
+                datos = json.load(fh)
+        except Exception:
+            datos = {}
+    pendientes = [f for f in archivos if os.path.basename(f) not in datos]
+    print("imagenes:", len(archivos), "| ya hechas:", len(archivos) - len(pendientes),
+          "| pendientes:", len(pendientes), flush=True)
+
+    def procesar(f):
         ruta = os.path.join(IMGS, f) if not f.startswith("/") else f
         if not os.path.exists(ruta):
-            print("no existe:", ruta)
-            continue
+            return os.path.basename(ruta), None
         salida = {}
         for png in recortes(ruta):
             for psm in PSM:
                 salida[os.path.basename(png) + ":" + psm] = ocr(png, psm)
-        datos[os.path.basename(ruta)] = salida
-        print("ok", os.path.basename(ruta))
-    with open(SALIDA, "w", encoding="utf-8") as fh:
-        json.dump(datos, fh, ensure_ascii=False, indent=1)
-    print("Guardado", SALIDA)
+        return os.path.basename(ruta), salida
+
+    hechos = 0
+    if jobs > 1:
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        with ThreadPoolExecutor(max_workers=jobs) as ex:
+            futuros = [ex.submit(procesar, f) for f in pendientes]
+            for i, fut in enumerate(as_completed(futuros), 1):
+                nombre, salida = fut.result()
+                if salida is None:
+                    print("no existe:", nombre, flush=True)
+                    continue
+                datos[nombre] = salida
+                hechos += 1
+                print("ok", nombre, f"({i}/{len(pendientes)})", flush=True)
+                if hechos % 5 == 0:
+                    guardar(datos)
+    else:
+        for i, f in enumerate(pendientes, 1):
+            nombre, salida = procesar(f)
+            if salida is None:
+                print("no existe:", nombre, flush=True)
+                continue
+            datos[nombre] = salida
+            print("ok", nombre, f"({i}/{len(pendientes)})", flush=True)
+            if i % 5 == 0:
+                guardar(datos)
+    guardar(datos)
+    print("Guardado", SALIDA, "| total en JSON:", len(datos), flush=True)
 
 
 if __name__ == "__main__":
