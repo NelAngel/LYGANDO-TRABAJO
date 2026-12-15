@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — LYGANDO TRABAJOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --naranja:#e95420;--naranja2:#f5713a;--oscuro:#2b2b2b;--gris:#6b6b6b;
+    --fondo:#faf8f6;--linea:#e7e1dc;--verde:#1f9d55;--azul:#0284c7;
+    --rojo:#dc2626;--ambar:#b7791f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Ubuntu,"Segoe UI",Arial,sans-serif;background:var(--fondo);color:var(--oscuro);line-height:1.5}
+  a{color:var(--naranja)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 16px 40px}
+  .cabecera{background:linear-gradient(135deg,#f5713a,#e95420 60%,#c03a0a);color:#fff;padding:22px 0 18px;margin-bottom:18px;box-shadow:0 6px 20px rgba(192,58,10,.25)}
+  .cabecera h1{margin:0 0 3px;font-size:23px;letter-spacing:.3px}
+  .cabecera p{margin:0;color:#ffe9dd;font-size:13px}
+  .top{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .boton{display:inline-block;border:1px solid rgba(255,255,255,.35);cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;padding:8px 12px;border-radius:9px;text-decoration:none;background:rgba(255,255,255,.16);color:#fff}
+  .boton:hover{background:rgba(255,255,255,.28)}
+  .boton.sec{background:#fff;color:var(--oscuro);border-color:var(--linea)}
+  .boton.naranja{background:var(--naranja);border-color:var(--naranja);color:#fff}
+  .boton.peligro{background:var(--rojo);border-color:var(--rojo);color:#fff}
+  .boton.verde{background:var(--verde);border-color:var(--verde);color:#fff}
+  .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .aviso{background:#fff7e6;border:1px solid #f0d9a8;color:#7a5200;border-radius:10px;padding:10px 13px;font-size:13px;margin-bottom:14px}
+  .error{background:#fdecec;border:1px solid #f3c2c2;color:#8a1c1c;border-radius:10px;padding:10px 13px;font-size:13px;margin-bottom:12px}
+  .ok{background:#eafaf0;border:1px solid #bfe9d0;color:#155d34;border-radius:10px;padding:10px 13px;font-size:13px;margin-bottom:12px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .tab{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:13.5px;color:var(--oscuro)}
+  .tab.activa{background:var(--naranja);border-color:var(--naranja);color:#fff}
+  .oculto{display:none !important}
+  .fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--linea);border-radius:9px;background:#fff;color:var(--oscuro);width:100%}
+  textarea{min-height:90px;resize:vertical}
+  label{font-size:12.5px;font-weight:500;color:var(--gris);display:block;margin-bottom:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .campo{min-width:0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--linea);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--gris)}
+  tr:hover td{background:#fbf9f7}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff;text-transform:uppercase;letter-spacing:.3px}
+  .pill.si{background:var(--verde)} .pill.no{background:#9a9a9a}
+  .acciones{display:flex;gap:6px;flex-wrap:wrap}
+  .mini{border:1px solid var(--linea);background:#fff;border-radius:7px;padding:5px 9px;font-family:inherit;font-size:12px;cursor:pointer;color:var(--oscuro)}
+  .mini:hover{border-color:var(--naranja);color:var(--naranja)}
+  .mini.peligro:hover{border-color:var(--rojo);color:var(--rojo)}
+  .review{border:1px solid var(--linea);border-radius:11px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .review .head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+  .review .arch{font-weight:700;word-break:break-all}
+  .review pre{white-space:pre-wrap;word-break:break-word;background:#f7f5f3;border:1px solid var(--linea);border-radius:8px;padding:9px;margin:8px 0 0;font-size:12.5px;max-height:220px;overflow:auto}
+  .dup{background:#eef6fd;border:1px solid #cfe6f7;color:#0b4a6f;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:12.5px}
+  .muted{color:var(--gris);font-size:12.5px}
+  .toast{position:fixed;right:16px;bottom:16px;max-width:340px;background:#222;color:#fff;padding:12px 14px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:50}
+  .toast.on{opacity:1;transform:none}
+  .spin{display:inline-block;width:13px;height:13px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:g 1s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes g{to{transform:rotate(360deg)}}
+  footer{color:var(--gris);font-size:12.5px;text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <div class="wrap">
+    <h1>Admin — ofertas publicadas</h1>
+    <p>Ver, editar, eliminar y publicar ofertas. Cada cambio se guarda en GitHub y la web se actualiza sola.</p>
+    <div class="top">
+      <a class="boton" href="index.html">Ver la pagina</a>
+      <a class="boton" href="panel.html">Panel del bot</a>
+      <a class="boton" href="https://github.com/NelAngel/LYGANDO-TRABAJO/actions/workflows/revisar_drive.yml" target="_blank" rel="noopener">Ejecuciones</a>
+      <button class="boton" id="btnRecargar" type="button">Recargar</button>
+      <button class="boton" id="btnOlvidar" type="button">Olvidar token</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="msg"></div>
+
+  <section class="tarjeta" id="auth">
+    <h2 style="margin:0 0 6px;font-size:17px;">Conectar con GitHub</h2>
+    <p class="muted" style="margin:0 0 10px;">Pegá un token fine-grained con permiso <b>Contents: Read and write</b> solo para este repositorio. Se guarda únicamente en este navegador.</p>
+    <div class="fila">
+      <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+      <button class="boton naranja" id="btnConectar" type="button">Conectar</button>
+    </div>
+    <p class="muted">Crear token: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token → Repository access: solo <b>LYGANDO-TRABAJO</b> → Repository permissions → <b>Contents: Read and write</b>.</p>
+  </section>
+
+  <section id="app" class="oculto">
+    <div class="tabs">
+      <button class="tab activa" data-tab="pub" type="button">Publicadas</button>
+      <button class="tab" data-tab="bandeja" type="button">Bandeja del bot</button>
+      <button class="tab" data-tab="nueva" type="button">Nueva oferta</button>
+    </div>
+
+    <section id="tab-pub">
+      <div class="fila">
+        <input id="buscar" type="search" placeholder="Buscar por puesto, empresa, lugar, numero...">
+      </div>
+      <div class="tarjeta" style="padding:0;overflow:auto;">
+        <table>
+          <thead><tr><th>ID</th><th>Puesto</th><th>Empresa</th><th>Lugar</th><th>WhatsApp</th><th>Fecha</th><th>Visible</th><th>Acciones</th></tr></thead>
+          <tbody id="filas"><tr><td colspan="8" class="muted">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+      <div id="editor"></div>
+    </section>
+
+    <section id="tab-bandeja" class="oculto">
+      <p class="muted">Carteles nuevos que detectó el bot. Podés publicarlos (abre el formulario con los datos leídos) o rechazarlos.</p>
+      <div id="revision"></div>
+    </section>
+
+    <section id="tab-nueva" class="oculto">
+      <div class="tarjeta">
+        <h2 style="margin:0 0 10px;font-size:17px;" id="titForm">Nueva oferta</h2>
+        <div class="grid">
+          <div class="campo"><label>Titulo (puesto)</label><input id="f_titulo"></div>
+          <div class="campo"><label>Empresa</label><input id="f_empresa"></div>
+          <div class="campo"><label>Lugar (Distrito - Departamento)</label><input id="f_ubicacion" placeholder="Espinar - Cusco"></div>
+          <div class="campo"><label>Sueldo</label><input id="f_sueldo"></div>
+          <div class="campo"><label>WhatsApp (9 digitos)</label><input id="f_whatsapp" inputmode="numeric"></div>
+          <div class="campo"><label>Enlace (opcional)</label><input id="f_enlace"></div>
+          <div class="campo"><label>Fecha</label><input id="f_fecha" type="date"></div>
+          <div class="campo"><label>Contacto</label><select id="f_contacto"><option value="whatsapp">whatsapp</option><option value="llamada">llamada</option></select></div>
+          <div class="campo"><label>Visible</label><select id="f_visible"><option value="si">si</option><option value="no">no</option></select></div>
+          <div class="campo"><label>Destacado</label><select id="f_destacado"><option value="no">no</option><option value="si">si</option></select></div>
+        </div>
+        <div class="campo" style="margin-top:12px;"><label>Descripcion</label><textarea id="f_descripcion"></textarea></div>
+        <div class="fila" style="margin-top:12px;">
+          <button class="boton naranja" id="btnGuardar" type="button">Guardar y publicar</button>
+          <button class="boton sec" id="btnCancelar" type="button">Cancelar</button>
+        </div>
+        <p class="muted" id="notaForm"></p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer>LYGANDO TRABAJOS — admin</footer>
+<div class="toast" id="toast"></div>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+(function(){
+  var OWNER="NelAngel", REPO="LYGANDO-TRABAJO", BRANCH="main";
+  var XLSX_PATH="ofertas.xlsx";
+  var REVIEW_PATH="herramientas/revision_pendiente.json";
+  var LS_TOKEN="lygando_admin_token";
+  var LS_RECH="lygando_rechazadas";
+
+  var token = localStorage.getItem(LS_TOKEN) || "";
+  var wb=null, headers=[], rows=[], sha="";
+  var review=[], filtro="";
+  var editId=null, prefArchivo="";
+  var rechazadas = new Set(JSON.parse(localStorage.getItem(LS_RECH) || "[]"));
+
+  function $(s){return document.querySelector(s);}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+  function norm(s){return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+  function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("on");},3800);}
+  function msg(html,tipo){$("#msg").innerHTML = html ? '<div class="'+(tipo||"ok")+'">'+html+'</div>' : "";}
+
+  function api(path, opts){
+    opts = opts || {};
+    var url = path.indexOf("http")===0 ? path : ("https://api.github.com/repos/"+OWNER+"/"+REPO+"/"+path);
+    var h = {"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+    if (opts.headers) for (var k in opts.headers) h[k]=opts.headers[k];
+    return fetch(url,{method:opts.method||"GET",headers:h,body:opts.body}).then(function(r){
+      return r.text().then(function(t){
+        var d; try{d=JSON.parse(t);}catch(e){d={message:t};}
+        if(!r.ok) throw new Error((d&&d.message)||("HTTP "+r.status));
+        return d;
+      });
+    });
+  }
+
+  function getFile(path){
+    return api("contents/"+path+"?ref="+BRANCH).then(function(d){ sha=d.sha; return d.content; });
+  }
+  function putFile(path,b64,shaActual,mensaje){
+    return api("contents/"+path,{method:"PUT",body:JSON.stringify({message:mensaje,content:b64,sha:shaActual,branch:BRANCH})});
+  }
+
+  function cargarTodo(){
+    msg("");
+    if (!token){ mostrarAuth(); return; }
+    $("#app").classList.remove("oculto");
+    $("#auth").classList.add("oculto");
+    cargarOfertas().catch(function(e){ mostrarAuth(); msg("Token invalido o sin permisos: "+esc(e.message),"error"); });
+    cargarRevision().catch(function(){ review=[]; renderRevision(); });
+  }
+  function mostrarAuth(){
+    $("#app").classList.add("oculto");
+    $("#auth").classList.remove("oculto");
+    $("#token").value = token ? "" : "";
+  }
+
+  function cargarOfertas(){
+    return getFile(XLSX_PATH).then(function(b64){
+      wb = XLSX.read(b64,{type:"base64"});
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      var arr = XLSX.utils.sheet_to_json(ws,{header:1,defval:""});
+      headers = (arr[0]||[]).map(function(h){return String(h).trim();}).filter(Boolean);
+      rows = [];
+      for (var i=1;i<arr.length;i++){
+        var r=arr[i]; if(!r || r[0]==="" || r[0]==null) continue;
+        var o={}; headers.forEach(function(h,j){ o[h] = (r[j]===undefined||r[j]===null)?"":r[j]; }); rows.push(o);
+      }
+      renderOfertas();
+    });
+  }
+
+  function guardarExcel(mensaje){
+    var hoja = (wb && wb.SheetNames[0]) ? wb.SheetNames[0] : "Ofertas";
+    var ws = XLSX.utils.json_to_sheet(rows,{header:headers});
+    var wb2 = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb2, ws, hoja);
+    var b64 = XLSX.write(wb2,{type:"base64",bookType:"xlsx"});
+    return putFile(XLSX_PATH,b64,sha,mensaje).then(function(d){
+      if (d && d.content && d.content.sha) sha=d.content.sha;
+      wb=wb2;
+      toast("Guardado en GitHub. La web se actualiza en ~1 minuto.");
+    }).catch(function(e){
+      if (/sha|409|conflict/i.test(e.message)){
+        return getFile(XLSX_PATH).then(function(){ return guardarExcel(mensaje); });
+      }
+      throw e;
+    });
+  }
+
+  function siguienteId(){
+    var max=0;
+    rows.forEach(function(r){ var n=parseInt(r.id,10); if(!isNaN(n)&&n>max) max=n; });
+    return max+1;
+  }
+
+  function renderOfertas(){
+    var q=norm(filtro);
+    var vis=rows.filter(function(r){
+      if(!q) return true;
+      return norm([r.id,r.titulo,r.empresa,r.ubicacion,r.whatsapp,r.descripcion].join(" ")).indexOf(q)>=0;
+    });
+    $("#filas").innerHTML = vis.length ? vis.map(function(r){
+      var vis2 = String(r.visible||"").toLowerCase()==="no" ? '<span class="pill no">no</span>' : '<span class="pill si">si</span>';
+      return '<tr>'+
+        '<td>'+esc(r.id)+'</td>'+
+        '<td><b>'+esc(r.titulo)+'</b></td>'+
+        '<td>'+esc(r.empresa)+'</td>'+
+        '<td>'+esc(r.ubicacion)+'</td>'+
+        '<td>'+esc(r.whatsapp)+'</td>'+
+        '<td>'+esc(r.fecha)+'</td>'+
+        '<td>'+vis2+'</td>'+
+        '<td><div class="acciones">'+
+          '<button class="mini" data-edit="'+esc(r.id)+'" type="button">Editar</button>'+
+          '<button class="mini peligro" data-del="'+esc(r.id)+'" type="button">Eliminar</button>'+
+        '</div></td>'+
+      '</tr>';
+    }).join("") : '<tr><td colspan="8" class="muted">Sin resultados.</td></tr>';
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"),function(b){
+      b.addEventListener("click",function(){ abrirEditor(b.getAttribute("data-edit")); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){
+      b.addEventListener("click",function(){ eliminar(b.getAttribute("data-del")); });
+    });
+  }
+
+  function abrirEditor(id){
+    var r = rows.filter(function(x){return String(x.id)===String(id);})[0];
+    if(!r) return;
+    editId = r.id;
+    var f = editorHTML(r);
+    $("#editor").innerHTML = f;
+    var box = $("#editor .tarjeta");
+    if (box) box.scrollIntoView({behavior:"smooth",block:"start"});
+    $("#edGuardar").addEventListener("click",guardarEditor);
+    $("#edCancelar").addEventListener("click",function(){$("#editor").innerHTML="";});
+  }
+  function editorHTML(r){
+    return '<div class="tarjeta"><h2 style="margin:0 0 10px;font-size:17px;">Editar oferta #'+esc(r.id)+'</h2>'+
+      '<div class="grid">'+
+      '<div class="campo"><label>Titulo</label><input id="ed_titulo" value="'+esc(r.titulo)+'"></div>'+
+      '<div class="campo"><label>Empresa</label><input id="ed_empresa" value="'+esc(r.empresa)+'"></div>'+
+      '<div class="campo"><label>Lugar</label><input id="ed_ubicacion" value="'+esc(r.ubicacion)+'"></div>'+
+      '<div class="campo"><label>Sueldo</label><input id="ed_sueldo" value="'+esc(r.sueldo)+'"></div>'+
+      '<div class="campo"><label>WhatsApp</label><input id="ed_whatsapp" value="'+esc(r.whatsapp)+'"></div>'+
+      '<div class="campo"><label>Enlace</label><input id="ed_enlace" value="'+esc(r.enlace)+'"></div>'+
+      '<div class="campo"><label>Fecha</label><input id="ed_fecha" value="'+esc(r.fecha)+'"></div>'+
+      '<div class="campo"><label>Contacto</label><select id="ed_contacto"><option value="whatsapp"'+(String(r.contacto)==="whatsapp"?" selected":"")+'>whatsapp</option><option value="llamada"'+(String(r.contacto)==="llamada"?" selected":"")+'>llamada</option></select></div>'+
+      '<div class="campo"><label>Visible</label><select id="ed_visible"><option value="si"'+(String(r.visible)!=="no"?" selected":"")+'>si</option><option value="no"'+(String(r.visible)==="no"?" selected":"")+'>no</option></select></div>'+
+      '<div class="campo"><label>Destacado</label><select id="ed_destacado"><option value="no"'+(String(r.destacado)!=="si"?" selected":"")+'>no</option><option value="si"'+(String(r.destacado)==="si"?" selected":"")+'>si</option></select></div>'+
+      '</div>'+
+      '<div class="campo" style="margin-top:12px;"><label>Descripcion</label><textarea id="ed_descripcion">'+esc(r.descripcion)+'</textarea></div>'+
+      '<div class="fila" style="margin-top:12px;"><button class="boton naranja" id="edGuardar" type="button">Guardar cambios</button><button class="boton sec" id="edCancelar" type="button">Cancelar</button></div>'+
+      '</div>';
+  }
+  function guardarEditor(){
+    var r = rows.filter(function(x){return String(x.id)===String(editId);})[0];
+    if(!r) return;
+    r.titulo=$("#ed_titulo").value; r.empresa=$("#ed_empresa").value; r.ubicacion=$("#ed_ubicacion").value;
+    r.sueldo=$("#ed_sueldo").value; r.whatsapp=$("#ed_whatsapp").value; r.enlace=$("#ed_enlace").value;
+    r.fecha=$("#ed_fecha").value; r.contacto=$("#ed_contacto").value; r.visible=$("#ed_visible").value;
+    r.destacado=$("#ed_destacado").value; r.descripcion=$("#ed_descripcion").value;
+    var btn=$("#edGuardar"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Guardando';
+    guardarExcel("admin: editar oferta #"+r.id).then(function(){
+      $("#editor").innerHTML=""; renderOfertas();
+    }).catch(function(e){ msg("Error al guardar: "+esc(e.message),"error"); })
+      .finally(function(){ btn.disabled=false; btn.textContent="Guardar cambios"; });
+  }
+  function eliminar(id){
+    var r = rows.filter(function(x){return String(x.id)===String(id);})[0];
+    if(!r) return;
+    if(!confirm("Eliminar la oferta #"+r.id+" ("+r.titulo+")? Se borra del Excel y de la web.")) return;
+    rows = rows.filter(function(x){return String(x.id)!==String(id);});
+    guardarExcel("admin: eliminar oferta #"+id).then(renderOfertas).catch(function(e){
+      msg("Error al eliminar: "+esc(e.message),"error"); cargarOfertas();
+    });
+  }
+
+  function cargarRevision(){
+    return fetch(REVIEW_PATH+"?v="+Date.now(),{cache:"no-store"}).then(function(r){
+      if(!r.ok) return [];
+      return r.json();
+    }).then(function(d){
+      review = [];
+      if (Array.isArray(d)){
+        d.forEach(function(e){ review.push({archivo:e.archivo,motivo:e.motivo||"",numeros:e.numeros||[],ya:e.ya_existe||{},texto:e.texto||""}); });
+      }
+      renderRevision();
+    });
+  }
+  function renderRevision(){
+    var vis = review.filter(function(e){ return !rechazadas.has(e.archivo); });
+    $("#revision").innerHTML = vis.length ? vis.map(function(e,i){
+      var nums = Array.isArray(e.numeros) ? e.numeros.join(", ") : (e.numeros||"");
+      var ya = "";
+      if (e.ya && typeof e.ya==="object" && Object.keys(e.ya).length){
+        ya = '<div class="dup">Ya existe: '+Object.keys(e.ya).map(function(n){
+          var v=e.ya[n];
+          var t = Array.isArray(v)? v.map(function(x){return x&&typeof x==="object"?("#"+x.id+" "+x.titulo):x;}).join("; ") : v;
+          return "<b>"+esc(n)+"</b> &rarr; "+esc(t);
+        }).join(" | ")+'</div>';
+      }
+      return '<div class="review">'+
+        '<div class="head"><div class="arch">'+esc(e.archivo)+'</div><span class="muted">'+esc(e.motivo)+'</span></div>'+
+        '<div class="muted" style="margin-top:4px;">Numeros: '+esc(nums||"sin numero")+'</div>'+
+        ya+
+        '<details><summary class="muted" style="cursor:pointer;margin-top:6px;">Ver texto OCR</summary><pre>'+esc(e.texto)+'</pre></details>'+
+        '<div class="acciones" style="margin-top:8px;">'+
+          '<button class="mini" data-pub="'+i+'" type="button">Publicar esta</button>'+
+          '<button class="mini peligro" data-rech="'+i+'" type="button">Rechazar</button>'+
+        '</div>'+
+      '</div>';
+    }).join("") : '<div class="tarjeta muted">No hay carteles pendientes en la bandeja.</div>';
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pub]"),function(b){
+      b.addEventListener("click",function(){ publicarDeBandeja(vis[parseInt(b.getAttribute("data-pub"),10)]); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rech]"),function(b){
+      b.addEventListener("click",function(){
+        var e=vis[parseInt(b.getAttribute("data-rech"),10)];
+        rechazadas.add(e.archivo); localStorage.setItem(LS_RECH,JSON.stringify(Array.from(rechazadas)));
+        toast("Rechazado: no se publicara.");
+        renderRevision();
+      });
+    });
+  }
+
+  function publicarDeBandeja(e){
+    if(!e) return;
+    activarTab("nueva");
+    editId=null; prefArchivo=e.archivo;
+    $("#titForm").textContent="Publicar desde la bandeja";
+    $("#notaForm").textContent="Origen: "+e.archivo+" (completa titulo y lugar; el resto viene del OCR)";
+    $("#f_titulo").value="";
+    $("#f_empresa").value="";
+    $("#f_ubicacion").value="Espinar - Cusco";
+    $("#f_sueldo").value="";
+    $("#f_whatsapp").value=(Array.isArray(e.numeros)&&e.numeros.length)?e.numeros[0]:"";
+    $("#f_enlace").value="";
+    $("#f_fecha").value=hoyISO();
+    $("#f_contacto").value="whatsapp";
+    $("#f_visible").value="si";
+    $("#f_destacado").value="no";
+    $("#f_descripcion").value=String(e.texto||"").split(/\s*\|\s*/).join("\n");
+    $("#f_titulo").focus();
+  }
+
+  function hoyISO(){var d=new Date();var m=("0"+(d.getMonth()+1)).slice(-2);var x=("0"+d.getDate()).slice(-2);return d.getFullYear()+"-"+m+"-"+x;}
+
+  function nuevaOferta(){
+    var r={};
+    headers.forEach(function(h){r[h]="";});
+    r.id=siguienteId();
+    r.titulo=$("#f_titulo").value.trim();
+    r.empresa=$("#f_empresa").value.trim();
+    r.ubicacion=$("#f_ubicacion").value.trim();
+    r.sueldo=$("#f_sueldo").value.trim();
+    r.whatsapp=$("#f_whatsapp").value.trim();
+    r.enlace=$("#f_enlace").value.trim();
+    r.fecha=$("#f_fecha").value||hoyISO();
+    r.contacto=$("#f_contacto").value;
+    r.visible=$("#f_visible").value;
+    r.destacado=$("#f_destacado").value;
+    r.descripcion=$("#f_descripcion").value.trim();
+    r.fuente="Foto";
+    if(!r.titulo || !r.ubicacion || !r.whatsapp || !r.descripcion){
+      msg("Faltan campos obligatorios (REGLA DE ORO): titulo, lugar, WhatsApp y descripcion.","error");
+      return;
+    }
+    rows.push(r);
+    var btn=$("#btnGuardar"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Publicando';
+    guardarExcel("admin: publicar oferta "+(prefArchivo?("de "+prefArchivo):("#"+r.id))).then(function(){
+      limpiarNueva(); activarTab("pub"); renderOfertas();
+      msg("Oferta publicada. La web se actualiza en ~1 minuto.","ok");
+      if(prefArchivo){ rechazadas.add(prefArchivo); localStorage.setItem(LS_RECH,JSON.stringify(Array.from(rechazadas))); renderRevision(); prefArchivo=""; }
+    }).catch(function(e){ msg("Error al publicar: "+esc(e.message),"error"); rows.pop(); })
+      .finally(function(){ btn.disabled=false; btn.textContent="Guardar y publicar"; });
+  }
+  function limpiarNueva(){
+    ["f_titulo","f_empresa","f_ubicacion","f_sueldo","f_whatsapp","f_enlace","f_descripcion"].forEach(function(id){$("#"+id).value="";});
+    $("#f_fecha").value=hoyISO(); $("#f_contacto").value="whatsapp"; $("#f_visible").value="si"; $("#f_destacado").value="no";
+    $("#notaForm").textContent=""; $("#titForm").textContent="Nueva oferta";
+  }
+
+  function activarTab(t){
+    ["pub","bandeja","nueva"].forEach(function(x){
+      $("#tab-"+x).classList.toggle("oculto",x!==t);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){ b.classList.toggle("activa",b.getAttribute("data-tab")===t); });
+  }
+
+  $("#btnConectar").addEventListener("click",function(){
+    var t=$("#token").value.trim();
+    if(!t){ msg("Pega un token valido.","error"); return; }
+    token=t; localStorage.setItem(LS_TOKEN,t);
+    cargarTodo();
+  });
+  $("#btnOlvidar").addEventListener("click",function(){
+    localStorage.removeItem(LS_TOKEN); token=""; mostrarAuth(); msg("Token olvidado.","ok");
+  });
+  $("#btnRecargar").addEventListener("click",cargarTodo);
+  $("#btnCancelar").addEventListener("click",function(){ limpiarNueva(); activarTab("pub"); });
+  $("#btnGuardar").addEventListener("click",nuevaOferta);
+  $("#buscar").addEventListener("input",function(e){ filtro=e.target.value; renderOfertas(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){
+    b.addEventListener("click",function(){ activarTab(b.getAttribute("data-tab")); });
+  });
+
+  if(token){ cargarTodo(); } else { mostrarAuth(); }
+})();
+</script>
+</body>
+</html>

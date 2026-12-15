@@ -553,6 +553,15 @@ repo (antes vivía en `/tmp`, que se borra al reiniciar):
   bandeja (posibles ofertas, duplicados, dudosos/errores), contadores, búsqueda/filtros,
   texto OCR y enlaces a Drive/Actions. Enlace "Panel del bot" en el footer de `index.html`.
   Es SOLO LECTURA: no edita `ofertas.xlsx` ni publica (eso lo confirma una persona).
+- `admin.html` — **PANEL ADMIN (2026-12-15)**: permite ver TODAS las ofertas de
+  `ofertas.xlsx`, editarlas, eliminarlas, publicar desde la bandeja del bot y crear
+  ofertas nuevas. Funciona SIN servidor: el usuario pega un token fine-grained
+  (Contents: Read and write solo de este repo) que se guarda en `localStorage`; el panel
+  usa la API de GitHub para leer/reescribir `ofertas.xlsx` (SheetJS) y hace commit
+  automático, por lo que GitHub Pages se actualiza solo. NO toca workflows (el token
+  fine-grained no puede). Enlace "Admin" en el footer de `index.html` y en `panel.html`.
+  OJO: es una página pública; sin token no puede modificar nada, pero el token queda en
+  el navegador (usar uno limitado a este repo y con caducidad).
 - `herramientas/ocr_lote.py` — **OCR en lote** de las imágenes nuevas de `images/`:
   amplía la imagen (los carteles de la agencia son chiquitos), la parte en 2
   recuadros, aplica umbral (135) para tapar el fondo de colores y corre
