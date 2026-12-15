@@ -1,0 +1,58 @@
+name: Revisar carteles nuevos de Drive
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: revisar-drive
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar tesseract (espanol)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-spa
+
+      - name: Dependencias Python
+        run: pip install requests beautifulsoup4 openpyxl pillow
+
+      - name: Bajar de Drive + OCR + bandeja
+        env:
+          OMP_THREAD_LIMIT: "1"
+        run: python herramientas/actualizar_drive.py --jobs 4 --limite 30
+
+      - name: Resumen en el run
+        if: always()
+        run: |
+          if [ -f herramientas/revision_pendiente.txt ]; then
+            { echo "## Carteles nuevos"; echo '```'; cat herramientas/revision_pendiente.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit/push del bot
+        run: |
+          git config user.name "lygando-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A --ignore-missing -- herramientas/revision_pendiente.json herramientas/revision_pendiente.txt herramientas/drive_procesadas.json
+          if git diff --cached --quiet; then
+            echo "sin cambios"
+          else
+            git commit -m "bot: carteles nuevos listos para revisar"
+            git push
+          fi
