@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del bot — LYGANDO TRABAJOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --naranja:#e95420; --naranja2:#f5713a; --oscuro:#2b2b2b; --gris:#6b6b6b;
+    --fondo:#faf8f6; --linea:#e7e1dc; --verde:#1f9d55; --azul:#0284c7;
+    --rojo:#dc2626; --ambar:#b7791f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Ubuntu,"Segoe UI",Arial,sans-serif;background:var(--fondo);color:var(--oscuro);line-height:1.5}
+  a{color:var(--naranja)}
+  .wrap{max-width:1050px;margin:0 auto;padding:0 18px 40px}
+  .cabecera{background:linear-gradient(135deg,#f5713a,#e95420 60%,#c03a0a);color:#fff;padding:26px 0 22px;margin-bottom:20px;box-shadow:0 6px 20px rgba(192,58,10,.25)}
+  .cabecera h1{margin:0 0 4px;font-size:26px;letter-spacing:.3px}
+  .cabecera p{margin:0 0 14px;color:#ffe9dd;font-size:14px}
+  .acciones-top{display:flex;flex-wrap:wrap;gap:8px}
+  .boton{display:inline-block;border:0;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;padding:8px 12px;border-radius:9px;text-decoration:none;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .boton:hover{background:rgba(255,255,255,.28)}
+  .resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid var(--linea);border-left:4px solid var(--naranja);border-radius:11px;padding:11px 13px}
+  .stat b{display:block;font-size:23px;line-height:1.1}
+  .stat span{font-size:12px;color:var(--gris)}
+  .stat.ok{border-left-color:var(--verde)}
+  .stat.warn{border-left-color:var(--ambar)}
+  .stat.bad{border-left-color:var(--rojo)}
+  .controles{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .filtros{display:flex;flex-wrap:wrap;gap:7px}
+  .filtro{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--oscuro)}
+  .filtro.activa{background:var(--naranja);border-color:var(--naranja);color:#fff}
+  #buscar{flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--linea);border-radius:9px;font-family:inherit;font-size:14px;background:#fff}
+  .cartel{background:#fff;border:1px solid var(--linea);border-radius:13px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .cartel-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .archivo{font-weight:700;font-size:15px;word-break:break-all}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:999px;color:#fff;text-transform:uppercase}
+  .badge.posible{background:var(--verde)}
+  .badge.duplicado{background:var(--azul)}
+  .badge.duda{background:var(--ambar)}
+  .badge.sinnumero{background:var(--rojo)}
+  .datos{margin-top:8px;font-size:13.5px;color:#3c3c3c}
+  .dato{margin:2px 0}
+  .alerta{color:var(--rojo);font-weight:700}
+  .dup{background:#eef6fd;border:1px solid #cfe6f7;color:#0b4a6f;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:13px}
+  details.ocr{margin-top:9px}
+  details.ocr summary{cursor:pointer;color:var(--naranja);font-size:13px;font-weight:500;user-select:none}
+  details.ocr pre{white-space:pre-wrap;word-break:break-word;background:#f7f5f3;border:1px solid var(--linea);border-radius:9px;padding:10px;margin:8px 0 0;font-size:12.5px;max-height:320px;overflow:auto}
+  .mini{margin-top:8px;border:1px solid var(--linea);background:#fff;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;cursor:pointer;color:var(--oscuro)}
+  .mini:hover{border-color:var(--naranja);color:var(--naranja)}
+  .vacio{background:#fff;border:1px dashed var(--linea);border-radius:13px;padding:26px;text-align:center;color:var(--gris)}
+  .ayuda{background:#fff;border:1px solid var(--linea);border-radius:13px;padding:18px 20px;margin-top:22px}
+  .ayuda h2{margin:0 0 8px;font-size:18px}
+  .ayuda ol{margin:0;padding-left:20px}
+  .ayuda li{margin-bottom:6px;font-size:14px}
+  .nota{font-size:12.5px;color:var(--gris);margin-top:10px}
+  .aviso{background:#fff7e6;border:1px solid #f0d9a8;color:#7a5200;border-radius:10px;padding:10px 13px;font-size:13px;margin-bottom:14px}
+  footer{color:var(--gris);font-size:12.5px;text-align:center;padding:18px}
+  @media(max-width:600px){.cabecera h1{font-size:21px}.controles{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <div class="wrap">
+    <h1>Panel del bot de Drive</h1>
+    <p>Bandeja de revisión: carteles nuevos, posibles ofertas, duplicados y errores de OCR.</p>
+    <div class="acciones-top">
+      <a class="boton" href="index.html">Ir a la pagina</a>
+      <a class="boton" target="_blank" rel="noopener" href="https://github.com/NelAngel/LYGANDO-TRABAJO/actions/workflows/revisar_drive.yml">Ejecuciones en GitHub</a>
+      <a class="boton" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1WkXyMareszXXN1LbLtQMl56Pjo-c8CP2">Abrir carpeta de Drive</a>
+      <button class="boton" id="recargar" type="button">Recargar</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="resumen" id="resumen"></div>
+  <div id="aviso"></div>
+
+  <div class="controles">
+    <div class="filtros" id="filtros"></div>
+    <input id="buscar" type="search" placeholder="Buscar por archivo, numero o texto...">
+  </div>
+
+  <section id="lista"></section>
+
+  <section class="ayuda">
+    <h2>Que hacer con la bandeja</h2>
+    <ol>
+      <li>Abrí el cartel en <a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1WkXyMareszXXN1LbLtQMl56Pjo-c8CP2">Drive</a> con el nombre que figura arriba.</li>
+      <li>Si es oferta, revisá <b>titulo, lugar, descripcion y contacto</b> (REGLA DE ORO).</li>
+      <li>Si el número ya existe (badge DUPLICADO), no se registra de nuevo.</li>
+      <li>Con los datos confirmados, se registran en <code>ofertas.xlsx</code> y se publica (commit/push).</li>
+    </ol>
+    <p class="nota">El bot solo <b>prepara</b> la bandeja: no escribe ofertas ni publica solo. Esta página es pública (solo muestra lo que ya está en el repositorio).</p>
+  </section>
+</main>
+
+<footer>LYGANDO TRABAJOS — panel interno del bot</footer>
+
+<script>
+(function(){
+  var REVIEW = "herramientas/revision_pendiente.json";
+  var ESTADO = "herramientas/drive_procesadas.json";
+  var ITEMS = [], FILTRO = "todas", Q = "";
+
+  function $(s){ return document.querySelector(s); }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function norm(s){
+    return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  }
+  function toArr(v){
+    if (Array.isArray(v)) return v;
+    if (!v) return [];
+    if (typeof v === "string"){
+      try { var p = JSON.parse(v); if (Array.isArray(p)) return p; } catch(e){}
+      return v.split(/[,\s]+/).filter(Boolean);
+    }
+    return [];
+  }
+  function toObj(v){
+    if (!v) return {};
+    if (typeof v === "object") return v;
+    try { var p = JSON.parse(v); return (p && typeof p === "object") ? p : {}; } catch(e){ return {}; }
+  }
+  function normalizar(d){
+    var out = [];
+    if (Array.isArray(d)){
+      d.forEach(function(e){
+        out.push({
+          archivo: e.archivo || e.file || "(sin nombre)",
+          motivo: e.motivo || "",
+          numeros: toArr(e.numeros),
+          ya: toObj(e.ya_existe),
+          texto: e.texto || e.descripcion || ""
+        });
+      });
+      return out;
+    }
+    if (d && typeof d === "object"){
+      (d.agregadas || []).forEach(function(e){ out.push({archivo:e.archivo,motivo:"agregada",numeros:toArr(e.numeros),ya:{},texto:e.descripcion||e.texto||""}); });
+      (d.dudosas || []).forEach(function(e){ out.push({archivo:e.archivo,motivo:"duda: "+(e.motivo||""),numeros:toArr(e.numeros),ya:{},texto:e.texto||""}); });
+      (d.duplicadas || []).forEach(function(e){ out.push({archivo:e.archivo,motivo:"duplicada",numeros:toArr(e.numeros),ya:toObj(e.ya_existe),texto:""}); });
+    }
+    return out;
+  }
+  function cat(it){
+    var m = norm(it.motivo);
+    if (m.indexOf("duplic") >= 0) return "duplicado";
+    if (it.numeros.length === 0) return "sinnumero";
+    if (m.indexOf("posible") >= 0 || m.indexOf("agregada") >= 0) return "posible";
+    return "duda";
+  }
+  function etiqueta(c){
+    return {posible:"Posible oferta",duplicado:"Duplicado",duda:"Revisar",sinnumero:"Sin numero"}[c] || c;
+  }
+  function textoBonito(t){
+    return String(t || "").split(/\s*\|\s*/).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+  }
+
+  function contar(){
+    var c = {todas:ITEMS.length, posible:0, duplicado:0, duda:0, sinnumero:0};
+    ITEMS.forEach(function(it){ c[cat(it)]++; });
+    return c;
+  }
+
+  function pintarResumen(estado){
+    var c = contar();
+    var proc = (estado && estado.procesadas) ? estado.procesadas.length : "?";
+    var act = (estado && estado.actualizado) ? estado.actualizado : "?";
+    $("#resumen").innerHTML =
+      tarjeta(c.todas, "Carteles en la bandeja", "") +
+      tarjeta(c.posible, "Posibles ofertas", "ok") +
+      tarjeta(c.duplicado, "Duplicados", "bad") +
+      tarjeta(c.duda + c.sinnumero, "Para revisar / errores", "warn") +
+      tarjeta(proc, "Carteles procesados", "") +
+      tarjeta(act, "Ultima actualizacion", "");
+  }
+  function tarjeta(v, t, clase){
+    return '<div class="stat ' + clase + '"><b>' + esc(v) + '</b><span>' + esc(t) + '</span></div>';
+  }
+
+  function pintarFiltros(){
+    var c = contar();
+    var defs = [
+      ["todas","Todas", c.todas],
+      ["posible","Posibles", c.posible],
+      ["duplicado","Duplicados", c.duplicado],
+      ["duda","Revisar", c.duda],
+      ["sinnumero","Sin numero", c.sinnumero]
+    ];
+    $("#filtros").innerHTML = defs.map(function(d){
+      return '<button type="button" class="filtro' + (FILTRO===d[0]?" activa":"") + '" data-f="' + d[0] + '">' + d[1] + ' (' + d[2] + ')</button>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".filtro"), function(b){
+      b.addEventListener("click", function(){ FILTRO = b.getAttribute("data-f"); pintarFiltros(); pintarLista(); });
+    });
+  }
+
+  function duplicadosHTML(ya){
+    var claves = Object.keys(ya || {});
+    if (!claves.length) return "";
+    var partes = claves.map(function(n){
+      var v = ya[n];
+      var lista = Array.isArray(v) ? v.map(function(x){
+        if (x && typeof x === "object") return "#" + (x.id != null ? x.id : "?") + " " + (x.titulo || "");
+        return String(x);
+      }).join("; ") : String(v);
+      return "<b>" + esc(n) + "</b> &rarr; " + esc(lista);
+    });
+    return '<div class="dup">Ya existe: ' + partes.join(" | ") + '</div>';
+  }
+
+  function pintarLista(){
+    var q = norm(Q);
+    var vis = ITEMS.filter(function(it){
+      if (FILTRO !== "todas" && cat(it) !== FILTRO) return false;
+      if (!q) return true;
+      return norm(it.archivo + " " + it.texto + " " + it.numeros.join(" ")).indexOf(q) >= 0;
+    });
+    if (!vis.length){
+      $("#lista").innerHTML = '<div class="vacio">No hay carteles para este filtro.</div>';
+      return;
+    }
+    vis.sort(function(a,b){ return a.archivo.localeCompare(b.archivo); });
+    $("#lista").innerHTML = vis.map(function(it, i){
+      var c = cat(it);
+      var nums = it.numeros.length ? it.numeros.join(", ") : '<span class="alerta">Sin numero de contacto</span>';
+      var txt = textoBonito(it.texto) || "(sin texto OCR)";
+      return '<article class="cartel">' +
+        '<div class="cartel-top"><div class="archivo">' + esc(it.archivo) + '</div>' +
+        '<span class="badge ' + c + '">' + esc(etiqueta(c)) + '</span></div>' +
+        '<div class="datos"><div class="dato"><b>Numeros:</b> ' + nums + '</div>' +
+        (it.motivo ? '<div class="dato"><b>Motivo:</b> ' + esc(it.motivo) + '</div>' : '') +
+        duplicadosHTML(it.ya) + '</div>' +
+        '<details class="ocr"><summary>Ver texto OCR</summary><pre>' + esc(txt) + '</pre>' +
+        '<button type="button" class="mini" data-copy="' + i + '">Copiar texto</button></details>' +
+      '</article>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b){
+      b.addEventListener("click", function(){
+        var it = vis[parseInt(b.getAttribute("data-copy"),10)];
+        var t = it.archivo + "\n" + textoBonito(it.texto);
+        if (navigator.clipboard) navigator.clipboard.writeText(t);
+        b.textContent = "Copiado";
+        setTimeout(function(){ b.textContent = "Copiar texto"; }, 1500);
+      });
+    });
+  }
+
+  function cargar(){
+    var t = Date.now();
+    $("#lista").innerHTML = '<div class="vacio">Cargando bandeja...</div>';
+    $("#aviso").innerHTML = "";
+    Promise.all([
+      fetch(REVIEW + "?v=" + t, {cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("review " + r.status); return r.json(); }),
+      fetch(ESTADO + "?v=" + t, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+    ]).then(function(res){
+      ITEMS = normalizar(res[0]);
+      pintarResumen(res[1]);
+      pintarFiltros();
+      if (!ITEMS.length){
+        $("#lista").innerHTML = '<div class="vacio">La ultima corrida no encontro carteles nuevos.</div>';
+      } else {
+        pintarLista();
+      }
+    }).catch(function(err){
+      pintarResumen(null);
+      $("#filtros").innerHTML = "";
+      $("#aviso").innerHTML = '<div class="aviso">No se pudo leer la bandeja (' + esc(err.message) + '). Abri esta pagina desde la web publicada o con Live Server (con doble clic, el navegador bloquea la lectura de archivos).</div>';
+      $("#lista").innerHTML = '<div class="vacio">Sin datos para mostrar.</div>';
+    });
+  }
+
+  $("#recargar").addEventListener("click", cargar);
+  $("#buscar").addEventListener("input", function(e){ Q = e.target.value; pintarLista(); });
+  cargar();
+})();
+</script>
+</body>
+</html>

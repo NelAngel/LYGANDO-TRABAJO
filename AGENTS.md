@@ -548,6 +548,11 @@ repo (antes vivía en `/tmp`, que se borra al reiniciar):
   "EXPERIENCIA REAL" en vez de "ESTUDIANTES DE GESTIÓN ADMINISTRATIVA"), por eso quedó
   apagado a favor del semi-automático. Si algún día se quiere 100% solo, conviene una IA
   (API key) en el workflow.
+- `panel.html` — **PANEL DE CONTROL del bot (2026-12-15)**: página estática (GitHub Pages)
+  que lee `herramientas/revision_pendiente.json` + `drive_procesadas.json` y muestra la
+  bandeja (posibles ofertas, duplicados, dudosos/errores), contadores, búsqueda/filtros,
+  texto OCR y enlaces a Drive/Actions. Enlace "Panel del bot" en el footer de `index.html`.
+  Es SOLO LECTURA: no edita `ofertas.xlsx` ni publica (eso lo confirma una persona).
 - `herramientas/ocr_lote.py` — **OCR en lote** de las imágenes nuevas de `images/`:
   amplía la imagen (los carteles de la agencia son chiquitos), la parte en 2
   recuadros, aplica umbral (135) para tapar el fondo de colores y corre
