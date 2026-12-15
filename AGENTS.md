@@ -500,8 +500,7 @@ botones existen y el scraper no los reconoció).
 
 ## PUBLICAR = `git push` (2026-10-21)
 - La web pública es **GitHub Pages** con el dominio `lygane.lat` (el `CNAME` del repo
-  dice "lygame.latt", que está MAL escrito: la redirección real es `lygane.lat`).
-  OJO: `lygame.latt` no resuelve DNS; el dominio bueno es `lygane.lat`.
+  ya dice `lygane.lat`, correcto).
 - Como el sitio se arma desde el repo, **guardar el Excel NO basta**: hay que
   `git add -A && git commit && git push` para que las ofertas aparezcan en la web.
   (El 2026-10-21 el usuario avisó "no me aparecen los trabajos" porque solo había
@@ -510,6 +509,23 @@ botones existen y el scraper no los reconoció).
   `http://127.0.0.1/Pagina_trabajo/` (si `apache2ctl start` está corriendo). El
   Live Server de VS Code es otra opción; lo importante es NO abrir el HTML con doble
   clic y esperar que el `fetch` funcione (ya tiene el respaldo `datos.js`).
+
+## TOKENS / PERMISOS DE GITHUB — lecciones 2026-12-15
+- **El token fine-grained guardado en `~/.git-credentials` NO puede crear ni actualizar
+  archivos de `.github/workflows/`**: GitHub responde `refusing to allow a Personal Access
+  Token to create or update workflow ... without workflow scope` (y por API,
+  `403 Resource not accessible by personal access token`), aunque se le ponga
+  "Workflows: Read and write": los fine-grained NO cubren el scope clásico `workflow`.
+  SOLUCIÓN usada: el workflow se creó **desde la web de GitHub** (`/new/main`) y se
+  corrigió con el editor web. Alternativas: token **classic** con scope `workflow`, o una
+  **deploy key con "Allow write access"** (SSH, Settings → Deploy keys).
+  Con el token fine-grained SÍ se suben los demás archivos (Excel, HTML, JS, JSON).
+- **Un token fine-grained con `Contents: Read` (solo lectura) deja ver el admin pero al
+  publicar da `Resource not accessible by personal access token`.** Para que `admin.html`
+  escriba: **Repository permissions → Contents: Read and write**. Si es classic: scope
+  `repo`. (Síntoma clave: carga la lista de ofertas pero falla al guardar = read sin write.)
+- El admin guarda el token en `localStorage` (nunca en el repo). Botón **Olvidar token**
+  para borrarlo. Usar tokens limitados a este repo y con caducidad.
 
 ## HERRAMIENTAS DE VERIFICACIÓN (carpeta `herramientas/`) — 2026-10-21
 Todo lo que se usó para registrar/verificar el lote del 21/10 quedó guardado en el
@@ -581,7 +597,36 @@ repo (antes vivía en `/tmp`, que se borra al reiniciar):
   usa el respaldo `datos.js`): comprueba que la página funciona con doble clic.
 - `generar_datos_js.py` (raíz) — regenera `datos.js` (respaldo para `file://`).
 
-## Estado actual (snapshot 2026-12-14 — carteles desde Drive + OCR de 2026-10)
+## Estado actual (snapshot 2026-12-15 — bot de Drive, panel y admin)
+- **`images/` YA NO se versiona**: está en `.gitignore` y se desrastreó con
+  `git rm -r --cached images` (226 archivos viejos salieron del repo; siguen en disco,
+  2039). Drive es el archivo y la página no muestra los carteles.
+- **BOT DE GITHUB instalado**: `.github/workflows/revisar_drive.yml` corre cada 6 h
+  (`cron: 0 */6 * * *`) y también a mano (`workflow_dispatch`). Ejecuta
+  `python3 herramientas/actualizar_drive.py --jobs 4 --limite 30`: baja de Drive solo lo
+  nuevo (estado versionado `herramientas/drive_procesadas.json`, sembrado con las 2038
+  imágenes locales), hace OCR de los nuevos y commitea `herramientas/revision_pendiente.*`
+  + el estado. **NO toca `ofertas.xlsx` ni publica ofertas** (semi-automático y seguro).
+- Primera corrida: `completed/success`; procesó **30 carteles** (estado 2038 → 2068) y
+  dejó la bandeja (ej.: `IMG-20261021-WA0145` marcado DUPLICADO de los ids 99/100/101).
+  Quedan ~232 por procesar (30 por corrida → se pone al día en ~2 días).
+- **`panel.html`** en `https://lygane.lat/panel.html`: lee la bandeja y muestra
+  contadores/filtros/posibles ofertas/duplicados/dudosos + texto OCR + enlaces a
+  Drive/Actions. Enlace "Panel del bot" en el footer de `index.html`. Solo lectura.
+- **`admin.html`** en `https://lygane.lat/admin.html`: con token fine-grained
+  (**Contents: Read and write**) lista TODAS las ofertas de `ofertas.xlsx`, las edita,
+  elimina, publica desde la bandeja (formulario prellenado con el OCR) y crea nuevas.
+  Reescribe el Excel en el navegador con SheetJS y hace commit vía API de GitHub, así que
+  GitHub Pages se actualiza en ~1 minuto. NO toca workflows (el token fine-grained no
+  puede). Enlace "Admin" en el footer de `index.html` y en `panel.html`.
+- OJO: el admin actualiza `ofertas.xlsx` (la web en http lee el Excel), pero **NO regenera
+  `datos.js`**; si se quiere que el doble clic (`file://`) vea los cambios, correr
+  `python3 generar_datos_js.py`.
+- `herramientas/auto_publicar.py` quedó **EXPERIMENTAL/apagado** (el OCR no da títulos
+  fiables, borraría la calidad): el flujo activo es semi-automático (el bot prepara y una
+  persona confirma/publica).
+
+## Estado anterior (snapshot 2026-12-14 — carteles desde Drive + OCR de 2026-10)
 - `herramientas/bajar_drive.py` bajó **1813 imágenes nuevas** de la carpeta pública de Drive
   (`1WkXyMareszXXN1LbLtQMl56Pjo-c8CP2`) a `images/`; quedan **2038 imágenes / 969 MB**.
   0 errores, 0 vacíos. **`images/` YA NO SE VERSIONA** (está en `.gitignore`; Drive es el
